@@ -1,0 +1,23 @@
+name: Keep Supabase Alive
+name: Keep Supabase Alive
+
+on:
+  schedule:
+    # Runs every 3 days at 09:00 UTC
+    - cron: '0 9 */3 * *'
+  workflow_dispatch: # Allows manual trigger for testing
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase REST API
+        run: |
+          if [ -z "${{ secrets.SUPABASE_URL }}" ] || [ -z "${{ secrets.SUPABASE_PUBLISHABLE_KEY }}" ] || [ -z "${{ secrets.SUPABASE_TABLE }}" ]; then
+            echo "Error: Missing required secrets (SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, or SUPABASE_TABLE)."
+            exit 1
+          fi
+
+          curl -f -s -o /dev/null -w "HTTP Status: %{http_code}\n" \
+            -X GET "${{ secrets.SUPABASE_URL }}/rest/v1/${{ secrets.SUPABASE_TABLE }}?select=id&limit=1" \
+            -H "apikey: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}"
